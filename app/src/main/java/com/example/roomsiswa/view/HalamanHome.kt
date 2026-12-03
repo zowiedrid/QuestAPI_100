@@ -1,6 +1,6 @@
 package com.example.roomsiswa.view
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,38 +25,32 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roomsiswa.R
-import com.example.roomsiswa.room.Siswa
-import com.example.roomsiswa.uicontroller.DestinasiNavigasi
+import com.example.roomsiswa.modeldata.DataSiswa
+import com.example.roomsiswa.ui.theme.RoomSiswaTheme
 import com.example.roomsiswa.uicontroller.SiswaTopAppBar
+import com.example.roomsiswa.view.route.DestinasiHome
 import com.example.roomsiswa.viewmodel.HomeViewModel
 import com.example.roomsiswa.viewmodel.PenyediaViewModel
-
-object DestinasiHome : DestinasiNavigasi {
-    override val route = "home"
-    override val titleRes = R.string.app_name
-}
+import com.example.roomsiswa.viewmodel.StatusUiSiswa
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
     modifier: Modifier = Modifier,
-    onDetailClick: (Int) -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -75,13 +71,12 @@ fun HomeScreen(
                     contentDescription = stringResource(R.string.entry_siswa)
                 )
             }
-        },
+        }
     ) { innerPadding ->
-        val uiStateSiswa by viewModel.homeUiState.collectAsState()
-        BodyHome(
-            itemSiswa = uiStateSiswa.listSiswa,
-            onSiswaClick = onDetailClick,
-            modifier = Modifier
+        HomeBody(
+            statusUiSiswa = viewModel.listSiswa,
+            retryAction = viewModel::loadSiswa,
+            modifier = modifier
                 .padding(innerPadding)
                 .fillMaxSize()
         )
@@ -89,52 +84,68 @@ fun HomeScreen(
 }
 
 @Composable
-fun BodyHome(
-    itemSiswa: List<Siswa>,
-    onSiswaClick: (Int) -> Unit = {},
+fun HomeBody(
+    statusUiSiswa: StatusUiSiswa,
+    retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
-        if (itemSiswa.isEmpty()) {
-            Text(
-                text = stringResource(R.string.deskripsi_no_item),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleLarge
-            )
-        } else {
-            ListSiswa(
-                itemSiswa = itemSiswa,
-                onItemClick = { onSiswaClick(it.id) },
-                modifier = Modifier.padding(horizontal = dimensionResource(id = R.dimen.padding_small))
+        when (statusUiSiswa) {
+            is StatusUiSiswa.Loading -> LoadingScreen()
+            is StatusUiSiswa.Success -> DaftarSiswa(itemSiswa = statusUiSiswa.siswa)
+            is StatusUiSiswa.Error -> ErrorScreen(
+                retryAction,
+                modifier = modifier.fillMaxSize()
             )
         }
     }
 }
 
 @Composable
-fun ListSiswa(
-    itemSiswa: List<Siswa>,
-    onItemClick: (Siswa) -> Unit,
+fun LoadingScreen(modifier: Modifier = Modifier) {
+    Image(
+        modifier = modifier.size(200.dp),
+        painter = painterResource(R.drawable.loading_img),
+        contentDescription = stringResource(R.string.loading)
+    )
+}
+
+@Composable
+fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = stringResource(R.string.gagal), modifier = Modifier.padding(16.dp))
+        Button(onClick = retryAction) {
+            Text(stringResource(R.string.retry))
+        }
+    }
+}
+
+@Composable
+fun DaftarSiswa(
+    itemSiswa: List<DataSiswa>,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(modifier = modifier) {
         items(items = itemSiswa, key = { it.id }) { person ->
-            DataSiswa(
+            ItemSiswa(
                 siswa = person,
                 modifier = Modifier
                     .padding(dimensionResource(id = R.dimen.padding_small))
-                    .clickable { onItemClick(person) }
             )
         }
     }
 }
 
 @Composable
-fun DataSiswa(
-    siswa: Siswa,
+fun ItemSiswa(
+    siswa: DataSiswa,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -158,7 +169,7 @@ fun DataSiswa(
                     contentDescription = null,
                 )
                 Text(
-                    text = siswa.telepon,
+                    text = siswa.telpon,
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -167,5 +178,21 @@ fun DataSiswa(
                 style = MaterialTheme.typography.titleMedium
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeBodyPreview() {
+    RoomSiswaTheme {
+        HomeBody(
+            statusUiSiswa = StatusUiSiswa.Success(
+                siswa = listOf(
+                    DataSiswa(1, "Budi Santoso", "Yogyakarta", "081234567890"),
+                    DataSiswa(2, "Siti Aminah", "Sleman", "089876543210")
+                )
+            ),
+            retryAction = {}
+        )
     }
 }

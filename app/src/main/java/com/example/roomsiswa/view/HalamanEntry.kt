@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -22,20 +23,17 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roomsiswa.R
-import com.example.roomsiswa.uicontroller.DestinasiNavigasi
+import com.example.roomsiswa.ui.theme.RoomSiswaTheme
 import com.example.roomsiswa.uicontroller.SiswaTopAppBar
+import com.example.roomsiswa.view.route.DestinasiEntry
 import com.example.roomsiswa.viewmodel.DetailSiswa
 import com.example.roomsiswa.viewmodel.EntryViewModel
 import com.example.roomsiswa.viewmodel.PenyediaViewModel
 import com.example.roomsiswa.viewmodel.UIStateSiswa
 import kotlinx.coroutines.launch
-
-object DestinasiEntry : DestinasiNavigasi {
-    override val route = "item_entry"
-    override val titleRes = R.string.entry_siswa
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,16 +50,17 @@ fun EntrySiswaScreen(
             SiswaTopAppBar(
                 title = stringResource(DestinasiEntry.titleRes),
                 canNavigateBack = true,
-                scrollBehavior = scrollBehavior,
-                navigateUp = navigateBack
+                navigateUp = navigateBack,
+                scrollBehavior = scrollBehavior
             )
-        }) { innerPadding ->
+        }
+    ) { innerPadding ->
         EntrySiswaBody(
             uiStateSiswa = viewModel.uiStateSiswa,
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    viewModel.saveSiswa()
+                    viewModel.addSiswa()
                     navigateBack()
                 }
             },
@@ -84,7 +83,7 @@ fun EntrySiswaBody(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_large)),
         modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium))
     ) {
-        FormInputSiswa(
+        FormTambahSiswa(
             detailSiswa = uiStateSiswa.detailSiswa,
             onValueChange = onSiswaValueChange,
             modifier = Modifier.fillMaxWidth()
@@ -100,9 +99,8 @@ fun EntrySiswaBody(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FormInputSiswa(
+fun FormTambahSiswa(
     detailSiswa: DetailSiswa,
     modifier: Modifier = Modifier,
     onValueChange: (DetailSiswa) -> Unit = {},
@@ -132,7 +130,7 @@ fun FormInputSiswa(
             value = detailSiswa.telpon,
             onValueChange = { onValueChange(detailSiswa.copy(telpon = it)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text(stringResource(R.string.telpon)) },
+            label = { Text(text = stringResource(R.string.telpon)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
             singleLine = true
@@ -145,8 +143,28 @@ fun FormInputSiswa(
             )
         }
         HorizontalDivider(
+            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_medium)),
             thickness = dimensionResource(R.dimen.padding_small),
-            modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_medium))
+            color = DividerDefaults.color
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EntrySiswaBodyPreview() {
+    RoomSiswaTheme {
+        EntrySiswaBody(
+            uiStateSiswa = UIStateSiswa(
+                detailSiswa = DetailSiswa(
+                    nama = "Budi Santoso",
+                    alamat = "Yogyakarta",
+                    telpon = "081234567890"
+                ),
+                isEntryValid = true
+            ),
+            onSiswaValueChange = {},
+            onSaveClick = {}
         )
     }
 }

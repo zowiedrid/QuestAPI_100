@@ -4,14 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.roomsiswa.repositori.RespositoriSiswa
-import com.example.roomsiswa.room.Siswa
+import com.example.roomsiswa.modeldata.DataSiswa
+import com.example.roomsiswa.repositori.RepositoryDataSiswa
+import retrofit2.Response
 
-class EntryViewModel(private val repositoriSiswa: RespositoriSiswa) : ViewModel() {
-
-    /**
-     * Berisi status Siswa saat ini
-     */
+class EntryViewModel(private val repositoryDataSiswa: RepositoryDataSiswa) : ViewModel() {
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
@@ -23,21 +20,27 @@ class EntryViewModel(private val repositoriSiswa: RespositoriSiswa) : ViewModel(
     }
 
     fun updateUiState(detailSiswa: DetailSiswa) {
-        uiStateSiswa =
-            UIStateSiswa(detailSiswa = detailSiswa, isEntryValid = validasiInput(detailSiswa))
+        uiStateSiswa = UIStateSiswa(
+            detailSiswa = detailSiswa,
+            isEntryValid = validasiInput(detailSiswa)
+        )
     }
 
     /* Fungsi untuk menyimpan data yang di-entry */
-    suspend fun saveSiswa() {
+    suspend fun addSiswa() {
         if (validasiInput()) {
-            repositoriSiswa.insertSiswa(uiStateSiswa.detailSiswa.toSiswa())
+            val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(
+                uiStateSiswa.detailSiswa.toDataSiswa()
+            )
+            if (sip.isSuccessful) {
+                println("Sukses tambah Data : ${sip.message()}")
+            } else {
+                println("Gagal tambah data : ${sip.errorBody()}")
+            }
         }
     }
 }
 
-/**
- * Mewakili Status Ui untuk Siswa.
- */
 data class UIStateSiswa(
     val detailSiswa: DetailSiswa = DetailSiswa(),
     val isEntryValid: Boolean = false
@@ -47,25 +50,24 @@ data class DetailSiswa(
     val id: Int = 0,
     val nama: String = "",
     val alamat: String = "",
-    val telpon: String = "",
+    val telpon: String = ""
 )
 
-/* Fungsi untuk mengkonversi data input ke data dalam tabel sesuai jenis datanya*/
-fun DetailSiswa.toSiswa(): Siswa = Siswa(
+fun DetailSiswa.toDataSiswa(): DataSiswa = DataSiswa(
     id = id,
     nama = nama,
     alamat = alamat,
-    telepon = telpon
+    telpon = telpon
 )
 
-fun Siswa.toUiStateSiswa(isEntryValid: Boolean = false): UIStateSiswa = UIStateSiswa(
+fun DataSiswa.toUiStateSiswa(isEntryValid: Boolean = false): UIStateSiswa = UIStateSiswa(
     detailSiswa = this.toDetailSiswa(),
     isEntryValid = isEntryValid
 )
 
-fun Siswa.toDetailSiswa(): DetailSiswa = DetailSiswa(
+fun DataSiswa.toDetailSiswa(): DetailSiswa = DetailSiswa(
     id = id,
     nama = nama,
     alamat = alamat,
-    telpon = telepon
+    telpon = telpon
 )
