@@ -1,6 +1,6 @@
-# RoomSiswa - Tugas Room Database (Praktikum 10)
+# Activity 10 - Local Rest API 2
 
-Aplikasi Android sederhana untuk manajemen data siswa menggunakan Jetpack Compose, Room Database, ViewModel, dan Navigation.
+Aplikasi Android untuk manajemen data siswa yang terhubung dengan Local REST API menggunakan Jetpack Compose, Retrofit, ViewModel, dan Navigation.
 
 ## Fitur
 - Menampilkan daftar siswa (Home)
