@@ -37,8 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.roomsiswa.R
 import com.example.roomsiswa.modeldata.DataSiswa
 import com.example.roomsiswa.ui.theme.RoomSiswaTheme
-import com.example.roomsiswa.uicontroller.SiswaTopAppBar
-import com.example.roomsiswa.view.route.DestinasiHome
+import com.example.roomsiswa.uicontroller.route.DestinasiHome
 import com.example.roomsiswa.viewmodel.HomeViewModel
 import com.example.roomsiswa.viewmodel.PenyediaViewModel
 import com.example.roomsiswa.viewmodel.StatusUiSiswa

@@ -1,4 +1,4 @@
-package com.example.roomsiswa.uicontroller
+package com.example.roomsiswa.uicontroller.route
 
 interface DestinasiNavigasi {
     val route: String
